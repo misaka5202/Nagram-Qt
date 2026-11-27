@@ -55,7 +55,7 @@ bool ResolveUser(
 			}
 
 			Core::App().hideMediaView();
-			Ui::show(Ui::MakeInformBox(tr::ayu_UserNotFoundMessage()));
+			Ui::show(Ui::MakeInformBox(u"User not found."_q));
 		}
 	);
 
@@ -93,7 +93,7 @@ bool ResolveChat(
 			}
 
 			Core::App().hideMediaView();
-			Ui::show(Ui::MakeInformBox(tr::ayu_UserNotFoundMessage()));
+			Ui::show(Ui::MakeInformBox(u"User not found."_q));
 		}
 	);
 
@@ -157,12 +157,6 @@ struct ResolvedSetting {
 			continue;
 		}
 		if (entry.id == controlId) {
-			return {
-				.controlId = entry.id,
-				.section = entry.section,
-			};
-		}
-		if (entry.altIds.contains(controlId)) {
 			return {
 				.controlId = entry.id,
 				.section = entry.section,

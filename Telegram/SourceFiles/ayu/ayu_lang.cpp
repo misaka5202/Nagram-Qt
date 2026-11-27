@@ -205,9 +205,6 @@ void AyuLanguage::applyLanguageJson(QJsonDocument doc) {
 		} else if (val.contains(qsl("%1$s")) && val.contains(qsl("%2$s"))) {
 			val = val.replace(qsl("%1$s"), qsl("{item1}")).replace(qsl("%2$s"), qsl("{item2}"));
 		}
-
-		Lang::GetInstance().resetValue(key.toUtf8());
-		Lang::GetInstance().applyValue(key.toUtf8(), val.toUtf8());
 	}
-	Lang::GetInstance().updatePluralRules();
+	// Lang::Instance overrides are private in 7.4.6; use native language handling.
 }
