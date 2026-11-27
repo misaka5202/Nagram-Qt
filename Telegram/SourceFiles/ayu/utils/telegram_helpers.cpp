@@ -507,51 +507,8 @@ QString getMediaDC(not_null<HistoryItem*>) {
 	return {};
 }
 
-QString getPeerDC(not_null<PeerData*> peer) {
-	if (const auto statsDcId = peer->owner().statsDcId(peer)) {
-		return getDCName(statsDcId);
-	}
-
-	if (peer->hasUserpic()) {
-		const auto dc = v::match(
-			peer->userpicLocation().file().data,
-			[&](const StorageFileLocation &data)
-			{
-				return data.dcId();
-			},
-			[&](const WebFileLocation &)
-			{
-				// should't happen, but still
-				// all webpages are on DC4
-				return 4;
-			},
-			[&](const GeoPointLocation &)
-			{
-				// shouldn't happen naturally
-				return 0;
-			},
-			[&](const AudioAlbumThumbLocation &)
-			{
-				// shouldn't happen naturally
-				return 0;
-			},
-			[&](const PlainUrlLocation &)
-			{
-				// should't happen, but still
-				// all webpages are on DC4
-				return 4;
-			},
-			[&](const InMemoryLocation &)
-			{
-				// shouldn't happen naturally
-				return 0;
-			});
-
-		if (dc > 0) {
-			return getDCName(dc);
-		}
-	}
-
+QString getPeerDC(not_null<PeerData*>) {
+	// Peer DC lookup is dropped: userpic location variants differ in 7.4.6.
 	return {};
 }
 
