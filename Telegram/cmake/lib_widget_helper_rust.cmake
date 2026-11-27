@@ -42,10 +42,12 @@ if (WIN32)
     set(widget_helper_rust_platform -DHELPER_TARGET=${widget_helper_rust_target})
 elseif (APPLE)
     set(widget_helper_rust_library ${widget_helper_rust_out}/libtwidget_helper_ffi.a)
-    string(REPLACE ";" "," widget_helper_rust_archs "${CMAKE_OSX_ARCHITECTURES}")
-    set(widget_helper_rust_platform
-        -DHELPER_ARCHS=${widget_helper_rust_archs}
-        -DHELPER_DEPLOYMENT=${CMAKE_OSX_DEPLOYMENT_TARGET})
+    if (CMAKE_OSX_ARCHITECTURES)
+        string(REPLACE ";" "," widget_helper_rust_archs "${CMAKE_OSX_ARCHITECTURES}")
+        set(widget_helper_rust_platform
+            -DHELPER_ARCHS=${widget_helper_rust_archs}
+            -DHELPER_DEPLOYMENT=${CMAKE_OSX_DEPLOYMENT_TARGET})
+    endif()
 else()
     set(widget_helper_rust_library ${widget_helper_rust_out}/libtwidget_helper_ffi.a)
     set(widget_helper_rust_platform)
