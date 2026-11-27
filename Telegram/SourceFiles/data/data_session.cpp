@@ -96,6 +96,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/random.h"
 #include "spellcheck/spellcheck_highlight_syntax.h"
 
+// AyuGram includes
+#include "ayu/ayu_settings.h"
+#include "ayu/data/messages_storage.h"
+
+
 namespace Data {
 namespace {
 
@@ -3383,8 +3388,14 @@ void Session::processMessagesDeleted(
 	for (const auto &messageId : data) {
 		const auto i = list ? list->find(messageId.v) : Messages::iterator();
 		if (list && i != list->end()) {
-			const auto history = i->second->history();
-			toDestroy.push_back(i->second);
+			const auto item = i->second;
+			const auto history = item->history();
+			if (AyuSettings::getInstance().saveDeletedMessages()) {
+				item->setDeleted();
+				AyuMessages::addDeletedMessage(item);
+			} else {
+				toDestroy.push_back(item);
+			}
 			historiesToCheck.emplace(history);
 		} else if (affected) {
 			affected->unknownMessageDeleted(messageId.v);
@@ -3410,7 +3421,12 @@ void Session::processNonChannelMessagesDeleted(const QVector<MTPint> &data) {
 	for (const auto &messageId : data) {
 		if (const auto item = nonChannelMessage(messageId.v)) {
 			const auto history = item->history();
-			toDestroy.push_back(item);
+			if (AyuSettings::getInstance().saveDeletedMessages()) {
+				item->setDeleted();
+				AyuMessages::addDeletedMessage(item);
+			} else {
+				toDestroy.push_back(item);
+			}
 			historiesToCheck.emplace(history);
 		}
 	}

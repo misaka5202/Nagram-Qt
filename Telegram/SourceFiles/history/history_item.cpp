@@ -4346,6 +4346,24 @@ void HistoryItem::setPostAuthor(const QString &postAuthor) {
 	history()->owner().requestItemResize(this);
 }
 
+void HistoryItem::setDeleted() {
+	_ayuDeleted = true;
+	history()->owner().requestItemViewRefresh(this);
+	history()->owner().requestItemResize(this);
+}
+
+bool HistoryItem::isDeleted() const {
+	return _ayuDeleted;
+}
+
+void HistoryItem::setAyuHint(const QString &hint) {
+	_ayuHint = hint;
+}
+
+const QString &HistoryItem::ayuHint() const {
+	return _ayuHint;
+}
+
 void HistoryItem::setReplies(HistoryMessageRepliesData &&data, bool notify) {
 	if (data.isNull) {
 		return;
