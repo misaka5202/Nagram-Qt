@@ -49,7 +49,7 @@ namespace {
 Fn<void()> ClearDeletedMessagesHandler(not_null<Window::SessionController*> controller, not_null<PeerData*> peer, ID topicId) {
 	return [=] {
 		controller->show(Ui::MakeConfirmBox({
-			.text = tr::ayu_ClearDeletedMessagesText(tr::now),
+			.text = tr::lng_ayu_ClearDeletedMessagesText(tr::now),
 			.confirmed = [=](Fn<void()> &&close) {
 				auto items = std::vector<not_null<HistoryItem*>>();
 				for (const auto &block : peer->owner().history(peer)->blocks) {
@@ -66,7 +66,7 @@ Fn<void()> ClearDeletedMessagesHandler(not_null<Window::SessionController*> cont
 				}
 				close();
 			},
-			.confirmText = tr::ayu_ClearDeletedMessagesActionText(tr::now),
+			.confirmText = tr::lng_ayu_ClearDeletedMessagesActionText(tr::now),
 			.cancelText = tr::lng_cancel(),
 			.confirmStyle = &st::attentionBoxButton,
 		}));
@@ -190,9 +190,9 @@ void DeleteMyMessagesAfterConfirm(not_null<PeerData*> peer) {
 
 		session->api()
 			.request(std::move(request))
-			.done([=](const Data::HistoryRequestResult &result)
+			.done([=](const Api::HistoryRequestResult &result)
 			{
-				auto parsed = Data::ParseHistoryResult(peer, from, Data::LoadDirection::Before, result);
+				auto parsed = Api::ParseHistoryResult(peer, from, Data::LoadDirection::Before, result);
 				MsgId minId;
 				int batchCount = 0;
 				for (const auto &id : parsed.messageIds) {
@@ -220,7 +220,7 @@ Fn<void()> DeleteMyMessagesHandler(not_null<Window::SessionController*> controll
 	{
 		if (!controller->showFrozenError()) {
 			controller->show(Ui::MakeConfirmBox({
-				.text = tr::ayu_DeleteOwnMessagesConfirmation(tr::now),
+				.text = tr::lng_ayu_DeleteOwnMessagesConfirmation(tr::now),
 				.confirmed =
 				[=](Fn<void()> &&close)
 				{
@@ -265,7 +265,7 @@ void AddAyuGramActions(PeerData *peerData,
 		.fillSubmenu = [=](not_null<Ui::PopupMenu*> menu) {
 			const auto addAction = Ui::Menu::CreateAddActionCallback(menu);
 			addAction(
-				tr::ayu_ViewDeletedMenuText(tr::now),
+				tr::lng_ayu_ViewDeletedMenuText(tr::now),
 				[=]
 				{
 					if (const auto window = sessionController->session().tryResolveWindow()) {
@@ -278,7 +278,7 @@ void AddAyuGramActions(PeerData *peerData,
 				&st::menuIconArchive);
 			addAction({ .isSeparator = true });
 			addAction({
-				.text = tr::ayu_ClearDeletedMenuText(tr::now),
+				.text = tr::lng_ayu_ClearDeletedMenuText(tr::now),
 				.handler = ClearDeletedMessagesHandler(sessionController, peerData, topicId),
 				.icon = &st::menuIconClearAttention,
 				.isAttention = true,
@@ -306,7 +306,7 @@ void AddDeleteOwnMessagesAction(PeerData *peerData,
 		return;
 	}
 	addCallback(
-		tr::ayu_DeleteOwnMessages(tr::now),
+		tr::lng_ayu_DeleteOwnMessages(tr::now),
 		DeleteMyMessagesHandler(sessionController, peerData),
 		&st::menuIconTTL);
 }
@@ -327,7 +327,7 @@ void AddHistoryAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item) {
 	}
 
 	menu->addAction(
-		tr::ayu_EditsHistoryMenuText(tr::now),
+		tr::lng_ayu_EditsHistoryMenuText(tr::now),
 		[=]
 		{
 			if (const auto window = item->history()->session().tryResolveWindow()) {
@@ -351,7 +351,7 @@ void AddHideMessageAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item) {
 	const auto history = item->history();
 	const auto owner = &history->owner();
 	menu->addAction(
-		tr::ayu_ContextHideMessage(tr::now),
+		tr::lng_ayu_ContextHideMessage(tr::now),
 		[=]()
 		{
 			const auto ids = owner->itemOrItsGroup(item);
@@ -378,7 +378,7 @@ void AddUserMessagesAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item) {
 
 	if (item->history()->peer->isChat() || item->history()->peer->isMegagroup()) {
 		menu->addAction(
-			tr::ayu_UserMessagesMenuText(tr::now),
+			tr::lng_ayu_UserMessagesMenuText(tr::now),
 			[=]
 			{
 				if (const auto controller = item->history()->session().tryResolveWindow()) {

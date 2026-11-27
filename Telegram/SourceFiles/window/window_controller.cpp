@@ -662,7 +662,7 @@ void Controller::openInMediaView(Media::View::OpenRequest &&request) {
 			const auto controller = request.controller();
 			const auto context = request.storiesContext();
 			show(Ui::MakeConfirmBox({
-				.text = tr::ayu_SuggestGhostModeStoryText(tr::now, tr::rich),
+				.text = tr::lng_ayu_SuggestGhostModeStoryText(tr::now, tr::rich),
 				.confirmed = [=](Fn<void()> close) {
 					close();
 					AyuSettings::ghost(&story->session()).setGhostModeEnabled(true);
@@ -675,9 +675,9 @@ void Controller::openInMediaView(Media::View::OpenRequest &&request) {
 					_openInMediaViewRequests.fire(
 						Media::View::OpenRequest(controller, story, context));
 				},
-				.confirmText = tr::ayu_SuggestGhostModeStoryActionTextYes(),
-				.cancelText = tr::ayu_SuggestGhostModeStoryActionTextNo(),
-				.title = tr::ayu_SuggestGhostModeTitle(),
+				.confirmText = tr::lng_ayu_SuggestGhostModeStoryActionTextYes(),
+				.cancelText = tr::lng_ayu_SuggestGhostModeStoryActionTextNo(),
+				.title = tr::lng_ayu_SuggestGhostModeTitle(),
 				.strictCancel = true,
 			}));
 			return;

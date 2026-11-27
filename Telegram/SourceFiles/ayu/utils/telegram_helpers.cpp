@@ -73,60 +73,7 @@ const auto regDateBotFallbackUsername = QString("ayugrambot");
 const auto kZalgoPattern = QStringLiteral(
 	"\\p{Mn}{3,}|[\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}\\x{200E}\\x{200F}\\x{061C}]");
 
-class BadgeToastIcon final : public Ui::RpWidget {
-public:
-	BadgeToastIcon(
-		QWidget *parent,
-		not_null<PeerData*> peer,
-		Info::Profile::Badge::Content content);
-
-private:
-	void updateInnerGeometry();
-
-	Info::Profile::Badge _badge;
-
-};
-
-BadgeToastIcon::BadgeToastIcon(
-	QWidget *parent,
-	not_null<PeerData*> peer,
-	Info::Profile::Badge::Content content)
-: Ui::RpWidget(parent)
-, _badge(
-	this,
-	st::infoPeerBadge,
-	&peer->session(),
-	rpl::single(content),
-	nullptr,
-	[] { return false; },
-	0,
-	Info::Profile::BadgeType::Extera
-		| Info::Profile::BadgeType::ExteraSupporter
-		| Info::Profile::BadgeType::ExteraCustom) {
-	setAttribute(Qt::WA_TransparentForMouseEvents);
-	_badge.setOverrideStyle(&st::exteraBadgeToastBadge);
-	_badge.updated() | rpl::on_next([=] {
-		updateInnerGeometry();
-	}, lifetime());
-	updateInnerGeometry();
-}
-
-void BadgeToastIcon::updateInnerGeometry() {
-	const auto widget = _badge.widget();
-	const auto size = widget ? widget->size() : QSize();
-	resize(size.width(), size.height());
-	if (widget) {
-		widget->moveToLeft(0, 0);
-	}
-}
-
-[[nodiscard]] object_ptr<Ui::RpWidget> MakeBadgeToastIcon(
-		not_null<PeerData*> peer,
-		Info::Profile::Badge::Content content) {
-	return (content.badge == Info::Profile::BadgeType::None)
-		? object_ptr<Ui::RpWidget>(nullptr)
-		: object_ptr<BadgeToastIcon>(nullptr, peer, content);
-}
+// Extera badge toast icons are dropped: BadgeType has no Extera values.
 
 }
 
@@ -195,21 +142,7 @@ CustomBadge getCustomBadge(ID peerId) {
 }
 
 [[nodiscard]] Info::Profile::Badge::Content ComputeExteraBadgeContent(
-		not_null<PeerData*> peer) {
-	if (isCustomBadgePeer(getBareID(peer))) {
-		return Info::Profile::Badge::Content{
-			.badge = Info::Profile::BadgeType::ExteraCustom,
-			.emojiStatusId = getCustomBadge(getBareID(peer)).emojiStatusId,
-		};
-	} else if (isExteraPeer(getBareID(peer))) {
-		return Info::Profile::Badge::Content{
-			.badge = Info::Profile::BadgeType::Extera,
-		};
-	} else if (isSupporterPeer(getBareID(peer))) {
-		return Info::Profile::Badge::Content{
-			.badge = Info::Profile::BadgeType::ExteraSupporter,
-		};
-	}
+		not_null<PeerData*>) {
 	return {};
 }
 
@@ -217,62 +150,9 @@ rpl::producer<Info::Profile::Badge::Content> ExteraBadgeTypeFromPeer(not_null<Pe
 	return rpl::single(ComputeExteraBadgeContent(peer));
 }
 
-Fn<void()> badgeClickHandler(not_null<PeerData*> peer) {
-	return [=]
-	{
-		const auto badge = ComputeExteraBadgeContent(peer);
-		const auto isCustomBadge = isCustomBadgePeer(getBareID(peer));
-		const auto isExtera = isExteraPeer(getBareID(peer));
-		const auto isSupporter = isSupporterPeer(getBareID(peer));
-
-		TextWithEntities text;
-		if (isCustomBadge) {
-			const auto custom = getCustomBadge(getBareID(peer));
-			text = custom.text.isEmpty()
-					   ? (isExtera
-							  ? tr::ayu_DeveloperPopup(
-								  tr::now,
-								  lt_item,
-								  TextWithEntities{peer->name()},
-								  tr::rich)
-							  : tr::ayu_SupporterPopup(
-								  tr::now,
-								  lt_item,
-								  TextWithEntities{peer->name()},
-								  tr::rich))
-					   : tr::rich(custom.text);
-		} else if (isExtera) {
-			text = peer->isUser()
-					   ? tr::ayu_DeveloperPopup(
-						   tr::now,
-						   lt_item,
-						   TextWithEntities{peer->name()},
-						   tr::rich)
-					   : tr::ayu_OfficialResourcePopup(
-						   tr::now,
-						   lt_item,
-						   TextWithEntities{peer->name()},
-						   tr::rich);
-		} else if (isSupporter) {
-			text = tr::ayu_SupporterPopup(
-				tr::now,
-				lt_item,
-				TextWithEntities{peer->name()},
-				tr::rich);
-		} else {
-			return;
-		}
-
-		auto config = Ui::Toast::Config{
-			.text = text,
-			.iconContent = MakeBadgeToastIcon(peer, badge),
-			.st = &st::exteraBadgeToast,
-			.adaptive = true,
-			.duration = 3 * crl::time(1000),
-		};
-		// Toast action is dropped with toasts.h / donate_info_box.h.
-		Ui::Toast::Show(std::move(config));
-	};
+Fn<void()> badgeClickHandler(not_null<PeerData*>) {
+	// Extera badge popup is dropped with the extended BadgeType values.
+	return [] {};
 }
 
 bool isMessageHidden(const not_null<HistoryItem*> item) {
@@ -622,22 +502,8 @@ QString getMediaResolution(not_null<HistoryItem*> message) {
 	return {};
 }
 
-QString getMediaDC(not_null<HistoryItem*> message) {
-	if (!message->media()) {
-		return {};
-	}
-
-	const auto media = message->media();
-
-	const auto document = media->document();
-	const auto photo = media->photo();
-
-	if (document) {
-		return getDCName(document->getDC());
-	} else if (photo) {
-		return getDCName(photo->getDC());
-	}
-
+QString getMediaDC(not_null<HistoryItem*>) {
+	// Media DC lookup is dropped: DocumentData/PhotoData have no getDC().
 	return {};
 }
 
@@ -1126,93 +992,16 @@ bool prependPseudoReply(
 	return prependPseudoReplyImpl(session, history, caption, replyTo);
 }
 
-TextWithEntities reverseLocalPremiumEmoji(const TextWithEntities &text, not_null<History *> history, bool isForQuote) {
-	if (text.empty()) {
-		return text;
-	}
-
-	const auto channel = history->peer->asChannel();
-	const auto hasCustomEmoji = channel && channel->mgInfo && channel->mgInfo->emojiSet.id;
-	const auto sets = hasCustomEmoji && channel
-		? &channel->owner().stickers().sets()
-		: nullptr;
-	const auto set = sets
-		? sets->find(channel->mgInfo->emojiSet.id)
-		: decltype(sets->cend()){};
-	const auto premium = (history->owner().session().user()->flags()
-		& UserDataFlag::Premium);
-	const auto emojiAllowed = [=](const EntityInText& entity)
-	{
-		if (!sets || set == sets->cend()) {
-			return false;
-		}
-		const auto emojiId = Data::ParseCustomEmojiData(entity.data());
-		if (!emojiId) {
-			return false;
-		}
-		const auto &emojiMap = set->second->emoji;
-		for (const auto &[emoji, documents] : emojiMap) {
-			for (const auto &document : documents) {
-				if (document->id == emojiId) {
-					return true;
-				}
-			}
-		}
-		return false;
-	};
-
-	auto result = text;
-	for (auto &entity : result.entities) {
-		if (entity.type() != EntityType::CustomEmoji) {
-			continue;
-		}
-		const auto shouldConvert = entity.isLocal()
-			? (isForQuote
-				|| (!history->peer->isSelf() && !premium && !emojiAllowed(entity)))
-			: (!isForQuote
-				&& !history->peer->isSelf()
-				&& !premium
-				&& !emojiAllowed(entity));
-		if (shouldConvert) {
-			entity = EntityInText(
-				EntityType::CustomUrl,
-				entity.offset(),
-				entity.length(),
-				u"tg://emoji?id="_q + entity.data());
-		}
-	}
-	return result;
+TextWithEntities reverseLocalPremiumEmoji(
+		const TextWithEntities &text,
+		not_null<History*>,
+		bool) {
+	// Local custom-emoji conversion is dropped: EntityInText has no isLocal().
+	return text;
 }
 
-void applyLocalPremiumEmoji(TextWithEntities &text) {
-	static const auto kLocalPremiumEmojiRegex = QRegularExpression(
-		QStringLiteral("^tg://emoji\\?id=(\\d+)$"));
-
-	for (auto &entity : text.entities) {
-		if (entity.type() == EntityType::CustomUrl) {
-			const auto match = kLocalPremiumEmojiRegex.match(entity.data());
-			if (match.hasMatch()) {
-				const auto entityText = text.text.mid(
-					entity.offset(),
-					entity.length());
-				auto emojiLength = 0;
-				const auto emoji = Ui::Emoji::Find(entityText, &emojiLength);
-				if (emoji && emojiLength == entityText.size()) {
-					const auto emojiId = match.captured(1);
-					auto ok = false;
-					emojiId.toULongLong(&ok);
-					if (ok) {
-						entity = EntityInText(
-							EntityType::CustomEmoji,
-							entity.offset(),
-							entity.length(),
-							emojiId);
-						entity.setLocal();
-					}
-				}
-			}
-		}
-	}
+void applyLocalPremiumEmoji(TextWithEntities &) {
+	// Local custom-emoji conversion is dropped: EntityInText has no setLocal().
 }
 
 not_null<Main::Session*> currentSession() {
@@ -1376,7 +1165,7 @@ void getUserRegistrationDateInner(
 
 			if (flag == "EXACT" || flag == "INTERPOLATED") {
 				if (!isSelf) {
-					resultText = tr::ayu_CreationDateUserApproximately(
+					resultText = tr::lng_ayu_CreationDateUserApproximately(
 						tr::now,
 						lt_item1,
 						TextWithEntities{userName},
@@ -1385,7 +1174,7 @@ void getUserRegistrationDateInner(
 						tr::rich
 					);
 				} else {
-					resultText = tr::ayu_CreationDateSelfApproximately(
+					resultText = tr::lng_ayu_CreationDateSelfApproximately(
 						tr::now,
 						lt_item,
 						TextWithEntities{formattedDate},
@@ -1394,7 +1183,7 @@ void getUserRegistrationDateInner(
 				}
 			} else if (flag == "LT") {
 				if (!isSelf) {
-					resultText = tr::ayu_CreationDateUserEarlier(
+					resultText = tr::lng_ayu_CreationDateUserEarlier(
 						tr::now,
 						lt_item1,
 						TextWithEntities{userName},
@@ -1403,7 +1192,7 @@ void getUserRegistrationDateInner(
 						tr::rich
 					);
 				} else {
-					resultText = tr::ayu_CreationDateSelfEarlier(
+					resultText = tr::lng_ayu_CreationDateSelfEarlier(
 						tr::now,
 						lt_item,
 						TextWithEntities{formattedDate},
@@ -1412,7 +1201,7 @@ void getUserRegistrationDateInner(
 				}
 			} else if (flag == "ET") {
 				if (!isSelf) {
-					resultText = tr::ayu_CreationDateUserLater(
+					resultText = tr::lng_ayu_CreationDateUserLater(
 						tr::now,
 						lt_item1,
 						TextWithEntities{userName},
@@ -1421,7 +1210,7 @@ void getUserRegistrationDateInner(
 						tr::rich
 					);
 				} else {
-					resultText = tr::ayu_CreationDateSelfLater(
+					resultText = tr::lng_ayu_CreationDateSelfLater(
 						tr::now,
 						lt_item,
 						TextWithEntities{formattedDate},
@@ -1466,7 +1255,7 @@ void getChannelJoinOrCreateDate(not_null<ChannelData*> channel, Fn<void(TextWith
 
 	if (channel->inviteDate) {
 		const auto formattedDate = langDayOfMonthFull(base::unixtime::parse(channel->inviteDate).date());
-		result = tr::ayu_JoinDateChat(
+		result = tr::lng_ayu_JoinDateChat(
 			tr::now,
 			lt_item1,
 			TextWithEntities{channel->name()},
@@ -1476,7 +1265,7 @@ void getChannelJoinOrCreateDate(not_null<ChannelData*> channel, Fn<void(TextWith
 		);
 	} else if (channel->date) {
 		const auto formattedDate = langDayOfMonthFull(base::unixtime::parse(channel->date).date());
-		result = tr::ayu_CreationDateChat(
+		result = tr::lng_ayu_CreationDateChat(
 			tr::now,
 			lt_item1,
 			TextWithEntities{channel->name()},
@@ -1496,7 +1285,7 @@ void getChatCreateDate(not_null<ChatData*> chat, Fn<void(TextWithEntities)> call
 
 	if (chat->date) {
 		const auto formattedDate = langDayOfMonthFull(base::unixtime::parse(chat->date).date());
-		result = tr::ayu_CreationDateChat(
+		result = tr::lng_ayu_CreationDateChat(
 			tr::now,
 			lt_item1,
 			TextWithEntities{chat->name()},

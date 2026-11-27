@@ -805,7 +805,7 @@ void MainMenu::setupMenu() {
 	});
 
 	addAction(
-		tr::ayu_AyuPreferences(),
+		tr::lng_ayu_AyuPreferences(),
 		{ &st::ayuGhostIcon }
 	)->setClickedCallback([=] {
 		controller->showSettings(Settings::AyuGhostId());
@@ -819,7 +819,7 @@ void MainMenu::setupMenu() {
 		}) | rpl::flatten_latest();
 
 		const auto ghostModeToggle = addAction(
-			tr::ayu_GhostModeToggle(),
+			tr::lng_ayu_GhostModeToggle(),
 			{ &st::ayuGhostIcon }
 		)->toggleOn(std::move(ghostActiveChanges));
 		ghostModeToggle->toggledChanges(

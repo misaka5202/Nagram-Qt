@@ -39,12 +39,12 @@ void AddToggle(
 void BuildGhostEssentials(
 		not_null<Ui::VerticalLayout*> container,
 		not_null<Window::SessionController*> controller) {
-	Ui::AddSubsectionTitle(container, tr::ayu_GhostEssentialsHeader());
+	Ui::AddSubsectionTitle(container, tr::lng_ayu_GhostEssentialsHeader());
 	Ui::AddSkip(container);
 
 	const auto ghostToggle = AddButtonWithIcon(
 		container,
-		tr::ayu_GhostModeToggle(),
+		tr::lng_ayu_GhostModeToggle(),
 		st::settingsButtonNoIcon);
 	auto ghostActive = AyuSettings::getInstance().useGlobalGhostModeValue(
 	) | rpl::map([controller](bool) {
@@ -60,30 +60,30 @@ void BuildGhostEssentials(
 	}, ghostToggle->lifetime());
 
 	Ui::AddSkip(container);
-	Ui::AddDividerText(container, tr::ayu_GhostModeOptionShiftDescription());
+	Ui::AddDividerText(container, tr::lng_ayu_GhostModeOptionShiftDescription());
 	Ui::AddSkip(container);
 
-	AddToggle(container, tr::ayu_DontReadMessages(), [=] {
+	AddToggle(container, tr::lng_ayu_DontReadMessages(), [=] {
 		return !AyuSettings::ghost(&controller->session()).sendReadMessages();
 	}, [=](bool enabled) {
 		AyuSettings::ghost(&controller->session()).setSendReadMessages(!enabled);
 	});
-	AddToggle(container, tr::ayu_DontReadStories(), [=] {
+	AddToggle(container, tr::lng_ayu_DontReadStories(), [=] {
 		return !AyuSettings::ghost(&controller->session()).sendReadStories();
 	}, [=](bool enabled) {
 		AyuSettings::ghost(&controller->session()).setSendReadStories(!enabled);
 	});
-	AddToggle(container, tr::ayu_DontSendOnlinePackets(), [=] {
+	AddToggle(container, tr::lng_ayu_DontSendOnlinePackets(), [=] {
 		return !AyuSettings::ghost(&controller->session()).sendOnlinePackets();
 	}, [=](bool enabled) {
 		AyuSettings::ghost(&controller->session()).setSendOnlinePackets(!enabled);
 	});
-	AddToggle(container, tr::ayu_DontSendUploadProgress(), [=] {
+	AddToggle(container, tr::lng_ayu_DontSendUploadProgress(), [=] {
 		return !AyuSettings::ghost(&controller->session()).sendUploadProgress();
 	}, [=](bool enabled) {
 		AyuSettings::ghost(&controller->session()).setSendUploadProgress(!enabled);
 	});
-	AddToggle(container, tr::ayu_MarkReadAfterAction(), [=] {
+	AddToggle(container, tr::lng_ayu_MarkReadAfterAction(), [=] {
 		return AyuSettings::ghost(&controller->session()).markReadAfterAction();
 	}, [=](bool enabled) {
 		AyuSettings::ghost(&controller->session()).setMarkReadAfterAction(enabled);
@@ -91,10 +91,10 @@ void BuildGhostEssentials(
 }
 
 void BuildSpyEssentials(not_null<Ui::VerticalLayout*> container) {
-	Ui::AddSubsectionTitle(container, tr::ayu_SpyEssentialsHeader());
+	Ui::AddSubsectionTitle(container, tr::lng_ayu_SpyEssentialsHeader());
 	Ui::AddSkip(container);
 
-	AddToggle(container, tr::ayu_SaveDeletedMessages(), [] {
+	AddToggle(container, tr::lng_ayu_SaveDeletedMessages(), [] {
 		return AyuSettings::getInstance().saveDeletedMessages();
 	}, [](bool enabled) {
 		AyuSettings::getInstance().setSaveDeletedMessages(enabled);
