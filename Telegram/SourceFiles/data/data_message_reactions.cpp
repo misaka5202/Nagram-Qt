@@ -42,6 +42,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "base/random.h"
 
+// AyuGram includes
+#include "ayu/ayu_settings.h"
+#include "ayu/utils/telegram_helpers.h"
+
+
 namespace Data {
 namespace {
 
@@ -1504,6 +1509,11 @@ void Reactions::send(not_null<HistoryItem*> item, bool addToRecent) {
 	)).done([=](const MTPUpdates &result) {
 		_sentRequests.remove(id);
 		_owner->session().api().applyUpdates(result);
+
+		const auto &ghost = AyuSettings::ghost(&_owner->session());
+		if (!ghost.sendReadMessages() && ghost.markReadAfterAction() && item) {
+			readHistory(item);
+		}
 	}).fail([=](const MTP::Error &error) {
 		_sentRequests.remove(id);
 	}).send();
@@ -1852,6 +1862,7 @@ void Reactions::sendPaidRequest(
 		return;
 	}
 
+	markReadAfterAction(item->history());
 	const auto id = item->fullId();
 	const auto randomId = base::unixtime::mtproto_msg_id();
 	auto &api = _owner->session().api();

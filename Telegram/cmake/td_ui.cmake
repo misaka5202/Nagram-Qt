@@ -11,7 +11,13 @@ add_library(tdesktop::td_ui ALIAS td_ui)
 include(lib_ui/cmake/generate_styles.cmake)
 include(cmake/generate_numbers.cmake)
 
+set(ayugram_style_files
+    ayu/ui/ayu_icons.style
+    ayu/ui/ayu_styles.style
+)
+
 set(style_files
+    ${ayugram_style_files}
     nagram/compose/nagram_compose.style
     nagram/interface/nagram_interface.style
     nagram/snapshot/nagram_snapshot.style

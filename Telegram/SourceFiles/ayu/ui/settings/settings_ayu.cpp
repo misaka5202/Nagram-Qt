@@ -1,0 +1,135 @@
+// This is the source code of AyuGram for Desktop.
+//
+// We do not and cannot prevent the use of our code,
+// but be respectful and credit the original author.
+//
+// Copyright @Radolyn, 2026
+#include "ayu/ui/settings/settings_ayu.h"
+
+#include "lang_auto.h"
+#include "ayu/ayu_settings.h"
+#include "settings/settings_common.h"
+#include "styles/style_settings.h"
+#include "ui/vertical_list.h"
+#include "ui/widgets/buttons.h"
+#include "ui/wrap/vertical_layout.h"
+#include "window/window_session_controller.h"
+
+namespace Settings {
+
+namespace {
+
+void AddToggle(
+		not_null<Ui::VerticalLayout*> container,
+		rpl::producer<QString> title,
+		Fn<bool()> getter,
+		Fn<void(bool)> setter) {
+	const auto button = AddButtonWithIcon(
+		container,
+		std::move(title),
+		st::settingsButtonNoIcon);
+	button->toggleOn(rpl::single(getter()))->toggledValue(
+	) | rpl::filter([=](bool enabled) {
+		return enabled != getter();
+	}) | rpl::on_next([=](bool enabled) {
+		setter(enabled);
+	}, button->lifetime());
+}
+
+void BuildGhostEssentials(
+		not_null<Ui::VerticalLayout*> container,
+		not_null<Window::SessionController*> controller) {
+	Ui::AddSubsectionTitle(container, tr::ayu_GhostEssentialsHeader());
+	Ui::AddSkip(container);
+
+	const auto ghostToggle = AddButtonWithIcon(
+		container,
+		tr::ayu_GhostModeToggle(),
+		st::settingsButtonNoIcon);
+	auto ghostActive = AyuSettings::getInstance().useGlobalGhostModeValue(
+	) | rpl::map([controller](bool) {
+		return AyuSettings::ghost(
+			&controller->session()).ghostModeActiveValue();
+	}) | rpl::flatten_latest();
+	ghostToggle->toggleOn(std::move(ghostActive))->toggledChanges(
+	) | rpl::filter([=](bool enabled) {
+		return enabled != AyuSettings::ghost(
+			&controller->session()).isGhostModeActive();
+	}) | rpl::on_next([=](bool enabled) {
+		AyuSettings::ghost(&controller->session()).setGhostModeEnabled(enabled);
+	}, ghostToggle->lifetime());
+
+	Ui::AddSkip(container);
+	Ui::AddDividerText(container, tr::ayu_GhostModeOptionShiftDescription());
+	Ui::AddSkip(container);
+
+	AddToggle(container, tr::ayu_DontReadMessages(), [=] {
+		return !AyuSettings::ghost(&controller->session()).sendReadMessages();
+	}, [=](bool enabled) {
+		AyuSettings::ghost(&controller->session()).setSendReadMessages(!enabled);
+	});
+	AddToggle(container, tr::ayu_DontReadStories(), [=] {
+		return !AyuSettings::ghost(&controller->session()).sendReadStories();
+	}, [=](bool enabled) {
+		AyuSettings::ghost(&controller->session()).setSendReadStories(!enabled);
+	});
+	AddToggle(container, tr::ayu_DontSendOnlinePackets(), [=] {
+		return !AyuSettings::ghost(&controller->session()).sendOnlinePackets();
+	}, [=](bool enabled) {
+		AyuSettings::ghost(&controller->session()).setSendOnlinePackets(!enabled);
+	});
+	AddToggle(container, tr::ayu_DontSendUploadProgress(), [=] {
+		return !AyuSettings::ghost(&controller->session()).sendUploadProgress();
+	}, [=](bool enabled) {
+		AyuSettings::ghost(&controller->session()).setSendUploadProgress(!enabled);
+	});
+	AddToggle(container, tr::ayu_MarkReadAfterAction(), [=] {
+		return AyuSettings::ghost(&controller->session()).markReadAfterAction();
+	}, [=](bool enabled) {
+		AyuSettings::ghost(&controller->session()).setMarkReadAfterAction(enabled);
+	});
+}
+
+void BuildSpyEssentials(not_null<Ui::VerticalLayout*> container) {
+	Ui::AddSubsectionTitle(container, tr::ayu_SpyEssentialsHeader());
+	Ui::AddSkip(container);
+
+	AddToggle(container, tr::ayu_SaveDeletedMessages(), [] {
+		return AyuSettings::getInstance().saveDeletedMessages();
+	}, [](bool enabled) {
+		AyuSettings::getInstance().setSaveDeletedMessages(enabled);
+	});
+}
+
+} // namespace
+
+rpl::producer<QString> AyuGhost::title() {
+	return rpl::single(u"AyuGram"_q);
+}
+
+AyuGhost::AyuGhost(
+	QWidget *parent,
+	not_null<Window::SessionController*> controller)
+: Section(parent, controller)
+, _controller(controller) {
+	setupContent();
+}
+
+void AyuGhost::setupContent() {
+	const auto content = Ui::CreateChild<Ui::VerticalLayout>(this);
+	build(content, [](not_null<Ui::VerticalLayout*> container,
+			not_null<Window::SessionController*> controller,
+			Fn<void(Type)>, rpl::producer<>) {
+		BuildGhostEssentials(container, controller);
+		Ui::AddSkip(container);
+		BuildSpyEssentials(container);
+		Ui::AddSkip(container);
+	});
+	Ui::ResizeFitChild(this, content);
+}
+
+Type AyuGhostId() {
+	return AyuGhost::Id();
+}
+
+} // namespace Settings

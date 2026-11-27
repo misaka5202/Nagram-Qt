@@ -15,6 +15,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "platform/platform_specific.h"
 #include "lang/lang_keys.h"
 
+// AyuGram includes
+#include "ayu/ayu_settings.h"
+
+
 #include <QtWidgets/QApplication>
 
 namespace Core {
@@ -106,6 +110,29 @@ void Tray::rebuildMenu() {
 		_tray.addAction(
 			std::move(notificationsText),
 			[=] { toggleSoundNotifications(); });
+	}
+
+	const auto &ayuSettings = AyuSettings::getInstance();
+	if (ayuSettings.showGhostToggleInTray()) {
+		auto ghostActiveChanges = ayuSettings.useGlobalGhostModeValue(
+		) | rpl::map([](bool) {
+			return AyuSettings::ghost().ghostModeActiveValue();
+		}) | rpl::flatten_latest();
+
+		auto turnGhostModeText = rpl::combine(
+			_textUpdates.events_starting_with({}),
+			std::move(ghostActiveChanges)
+		) | rpl::map([](auto, bool active) {
+			return active
+				? tr::ayu_DisableGhostModeTray(tr::now)
+				: tr::ayu_EnableGhostModeTray(tr::now);
+		});
+		_tray.addAction(
+			std::move(turnGhostModeText),
+			[] {
+				auto &ghost = AyuSettings::ghost();
+				ghost.setGhostModeEnabled(!ghost.isGhostModeActive());
+			});
 	}
 
 	_tray.addAction(tr::lng_nagram_quit_from_tray(), [] { Core::Quit(); });

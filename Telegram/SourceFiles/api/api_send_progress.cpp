@@ -16,6 +16,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "apiwrap.h"
 #include "nagram/privacy/options.h"
 
+// AyuGram includes
+#include "ayu/ayu_settings.h"
+
+
 namespace Api {
 namespace {
 
@@ -111,6 +115,10 @@ bool SendProgressManager::updated(const Key &key, bool doing) {
 
 void SendProgressManager::send(const Key &key, int progress) {
 	if (skipRequest(key)) {
+		return;
+	}
+	const auto &ghost = AyuSettings::ghost(_session);
+	if (!ghost.sendUploadProgress()) {
 		return;
 	}
 	using Type = SendProgressType;

@@ -82,6 +82,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_window.h"
 #include "styles/style_window_main_menu.h"
 
+// AyuGram includes
+#include "ayu/ayu_settings.h"
+#include "ayu/ui/settings/settings_ayu.h"
+#include "styles/style_ayu_icons.h"
+
+
 #include <QtGui/QWindow>
 #include <QtGui/QScreen>
 
@@ -797,6 +803,30 @@ void MainMenu::setupMenu() {
 	)->setClickedCallback([=] {
 		controller->showSettings();
 	});
+
+	addAction(
+		tr::ayu_AyuPreferences(),
+		{ &st::ayuGhostIcon }
+	)->setClickedCallback([=] {
+		controller->showSettings(Settings::AyuGhostId());
+	});
+
+	if (AyuSettings::getInstance().showGhostToggleInDrawer()) {
+		auto ghostActiveChanges = AyuSettings::getInstance().useGlobalGhostModeValue(
+		) | rpl::map([=](bool) {
+			return AyuSettings::ghost(
+				&controller->session()).ghostModeActiveValue();
+		}) | rpl::flatten_latest();
+
+		const auto ghostModeToggle = addAction(
+			tr::ayu_GhostModeToggle(),
+			{ &st::ayuGhostIcon }
+		)->toggleOn(std::move(ghostActiveChanges));
+		ghostModeToggle->toggledChanges(
+		) | rpl::on_next([=](bool ghostMode) {
+			AyuSettings::ghost(&controller->session()).setGhostModeEnabled(ghostMode);
+		}, ghostModeToggle->lifetime());
+	}
 
 	_nightThemeToggle = addAction(
 		tr::lng_menu_night_mode(),
