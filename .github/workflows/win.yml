@@ -66,6 +66,7 @@ jobs:
       UPLOAD_ARTIFACT: "true"
       ONLY_CACHE: "false"
       PREPARE_PATH: "Telegram/build/prepare/prepare.py"
+      CL: ${{ matrix.arch == 'arm64' && '/wd4864' || '' }}
 
     defaults:
       run:
