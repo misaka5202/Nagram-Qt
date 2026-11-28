@@ -59,6 +59,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "iv/editor/iv_editor_window.h"
 #include "lang/lang_translator.h"
 #include "lang/lang_cloud_manager.h"
+
+// AyuGram includes
+#include "ayu/ayu_infra.h"
+
+
 #include "lang/lang_hardcoded.h"
 #include "lang/lang_instance.h"
 #include "inline_bots/bot_attach_web_view.h"
@@ -364,6 +369,7 @@ void Application::run() {
 	_translator = std::make_unique<Lang::Translator>();
 	QCoreApplication::instance()->installTranslator(_translator.get());
 
+	AyuInfra::init();
 	style::StartManager(cScale());
 	Ui::Accessible::Init();
 	Ui::InitTextOptions();
