@@ -1,5 +1,7 @@
 #pragma once
 
+#define SQLITE_ORM_OMITS_CODECVT
+
 #if defined(_MSC_VER)
 #define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
 __pragma(push_macro("min"))
