@@ -9526,6 +9526,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_ayu_MaximumMediaSizeWiFi" = "Media size limit (WiFi)";
 "lng_ayu_MessageSavingOtherHeader" = "Other";
 "lng_ayu_MessageSavingSaveForBots" = "Save in Bot Dialogs";
+"lng_ayu_MessageSavingExcludeBotsInGroups" = "Exclude Bots in Groups";
 "lng_ayu_MessageSavingSavePath" = "Attachments Folder";
 "lng_ayu_MessageSavingSavePathTitle" = "Choose folder";
 "lng_ayu_SpySaveReadMarks" = "Save Read Date";

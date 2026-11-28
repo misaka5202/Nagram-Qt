@@ -475,6 +475,8 @@ public:
 	void setPostAuthor(const QString &author);
 	void setDeleted();
 	[[nodiscard]] bool isDeleted() const;
+	[[nodiscard]] bool wasDeletedAnimated() const;
+	void markDeletedAnimated();
 	void setAyuHint(const QString &hint);
 	[[nodiscard]] const QString &ayuHint() const;
 	void applyTTL(TimeId destroyAt);
@@ -836,6 +838,7 @@ private:
 	crl::time _reactionsLastRefreshed = 0;
 
 	bool _ayuDeleted = false;
+	bool _deletedAnimated = false;
 	QString _ayuHint;
 
 	TimeId _date = 0;

@@ -9,9 +9,12 @@
 #include "lang_auto.h"
 #include "ayu/ayu_settings.h"
 #include "settings/settings_common.h"
+#include "styles/style_layers.h"
 #include "styles/style_settings.h"
+#include "ui/layers/generic_box.h"
 #include "ui/vertical_list.h"
 #include "ui/widgets/buttons.h"
+#include "ui/widgets/fields/input_field.h"
 #include "ui/wrap/vertical_layout.h"
 #include "window/window_session_controller.h"
 
@@ -34,6 +37,25 @@ void AddToggle(
 	}) | rpl::on_next([=](bool enabled) {
 		setter(enabled);
 	}, button->lifetime());
+}
+
+void EditDeletedMarkBox(not_null<Ui::GenericBox*> box) {
+	box->setTitle(tr::lng_ayu_DeletedMarkText());
+	const auto field = box->addRow(
+		object_ptr<Ui::InputField>(
+			box,
+			st::defaultInputField,
+			tr::lng_ayu_DeletedMarkText(),
+			AyuSettings::getInstance().deletedMark()),
+		st::boxRowPadding);
+	box->setFocusCallback([=] { field->setFocusFast(); });
+	const auto submit = [=] {
+		AyuSettings::getInstance().setDeletedMark(field->getLastText());
+		box->closeBox();
+	};
+	field->submits() | rpl::on_next(submit, field->lifetime());
+	box->addButton(tr::lng_settings_save(), submit);
+	box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
 }
 
 void BuildGhostEssentials(
@@ -90,7 +112,9 @@ void BuildGhostEssentials(
 	});
 }
 
-void BuildSpyEssentials(not_null<Ui::VerticalLayout*> container) {
+void BuildSpyEssentials(
+		not_null<Ui::VerticalLayout*> container,
+		not_null<Window::SessionController*> controller) {
 	Ui::AddSubsectionTitle(container, tr::lng_ayu_SpyEssentialsHeader());
 	Ui::AddSkip(container);
 
@@ -98,6 +122,31 @@ void BuildSpyEssentials(not_null<Ui::VerticalLayout*> container) {
 		return AyuSettings::getInstance().saveDeletedMessages();
 	}, [](bool enabled) {
 		AyuSettings::getInstance().setSaveDeletedMessages(enabled);
+	});
+	AddToggle(container, tr::lng_ayu_MessageSavingSaveForBots(), [] {
+		return AyuSettings::getInstance().saveForBots();
+	}, [](bool enabled) {
+		AyuSettings::getInstance().setSaveForBots(enabled);
+	});
+	AddToggle(container, tr::lng_ayu_MessageSavingExcludeBotsInGroups(), [] {
+		return AyuSettings::getInstance().excludeBotsInGroups();
+	}, [](bool enabled) {
+		AyuSettings::getInstance().setExcludeBotsInGroups(enabled);
+	});
+	AddToggle(container, tr::lng_ayu_SemiTransparentDeletedMessages(), [] {
+		return AyuSettings::getInstance().semiTransparentDeletedMessages();
+	}, [](bool enabled) {
+		AyuSettings::getInstance().setSemiTransparentDeletedMessages(enabled);
+	});
+
+	Ui::AddSkip(container);
+	const auto deletedMark = AddButtonWithLabel(
+		container,
+		tr::lng_ayu_DeletedMarkText(),
+		AyuSettings::getInstance().deletedMarkValue(),
+		st::settingsButtonNoIcon);
+	deletedMark->setClickedCallback([=] {
+		controller->show(Box(EditDeletedMarkBox));
 	});
 }
 
@@ -122,7 +171,7 @@ void AyuGhost::setupContent() {
 			Fn<void(Type)>, rpl::producer<>) {
 		BuildGhostEssentials(container, controller);
 		Ui::AddSkip(container);
-		BuildSpyEssentials(container);
+		BuildSpyEssentials(container, controller);
 		Ui::AddSkip(container);
 	});
 	Ui::ResizeFitChild(this, content);

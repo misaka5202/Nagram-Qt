@@ -4348,12 +4348,21 @@ void HistoryItem::setPostAuthor(const QString &postAuthor) {
 
 void HistoryItem::setDeleted() {
 	_ayuDeleted = true;
+	_deletedAnimated = true;
 	history()->owner().requestItemViewRefresh(this);
 	history()->owner().requestItemResize(this);
 }
 
 bool HistoryItem::isDeleted() const {
 	return _ayuDeleted;
+}
+
+bool HistoryItem::wasDeletedAnimated() const {
+	return _deletedAnimated;
+}
+
+void HistoryItem::markDeletedAnimated() {
+	_deletedAnimated = false;
 }
 
 void HistoryItem::setAyuHint(const QString &hint) {
