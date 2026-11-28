@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/flags.h"
 #include "base/weak_ptr.h"
 #include "ui/userpic_view.h"
+#include "ui/effects/animations.h"
 
 class History;
 namespace Nagram::Messages { class ReadingCache; }
