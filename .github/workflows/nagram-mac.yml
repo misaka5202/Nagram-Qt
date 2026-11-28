@@ -125,6 +125,9 @@ jobs:
       # The key names the repository because the libraries record their
       # absolute paths: after a rename every one of them is rebuilt, and a hit
       # on the old key would keep that rebuild from being saved.
+      - name: Set up sccache.
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
+
       - name: Libraries cache.
         id: cache-libs
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -195,6 +198,8 @@ jobs:
 
           ./configure.sh \
           -D CMAKE_CONFIGURATION_TYPES=$CONFIG \
+          -D CMAKE_C_COMPILER_LAUNCHER=sccache \
+          -D CMAKE_CXX_COMPILER_LAUNCHER=sccache \
           -D DESKTOP_APP_TEST_APPS=ON \
           -D CMAKE_COMPILE_WARNING_AS_ERROR=${{ env.CONFIG == 'Debug' && 'ON' || 'OFF' }} \
           -D CMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \
