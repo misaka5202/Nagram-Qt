@@ -39,6 +39,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_chat.h"
 #include "styles/style_credits.h"
 
+// AyuGram includes
+#include "ayu/ayu_settings.h"
+#include "styles/style_ayu_icons.h"
+
 namespace HistoryView {
 namespace {
 
@@ -485,6 +489,7 @@ void BottomInfo::layout() {
 }
 
 void BottomInfo::layoutDateText() {
+	const auto &settings = AyuSettings::getInstance();
 	const auto updated = (_data.flags & Data::Flag::Updated);
 	const auto editedPrimary = !updated
 		&& (_data.flags & Data::Flag::EditedPrimary)
@@ -550,6 +555,14 @@ void BottomInfo::layoutDateText() {
 			.margin = QMargins(0, st::stakeIconEmojiTop, 0, 0),
 			.textColor = false,
 		})).append("  ");
+	}
+	if (_data.flags & Data::Flag::AyuDeleted) {
+		if (!settings.replaceBottomInfoWithIcons()) {
+			marked.append(settings.deletedMark() + ' ');
+		} else {
+			marked.append(Ui::Text::IconEmoji(&st::deletedIcon));
+			marked.append(' ');
+		}
 	}
 	marked.append(Nagram::Messages::WithEditedIcon(full));
 	_authorEditedDate.setMarkedText(
@@ -764,6 +777,9 @@ BottomInfo::Data BottomInfoDataFromMessage(not_null<Message*> message) {
 		if (item->isSilent()) {
 			result.flags |= Flag::Silent;
 		}
+	}
+	if (item->isDeleted()) {
+		result.flags |= Flag::AyuDeleted;
 	}
 	Nagram::Messages::ApplyInfoOptions(result, item);
 	if (!forwarded) {
