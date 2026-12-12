@@ -388,7 +388,7 @@ std::variant<QImage, QString> Render(
 	}
 	result.setDevicePixelRatio(ratio);
 	result.fill(Qt::transparent);
-	auto p = Painter(&result);
+	auto p = QPainter(&result);
 	if (options.value(u"background"_q).toBool()) {
 		Window::SectionWidget::PaintBackground(p, theme,
 			QSize(width, height), QRect(0, 0, width, height), true);
@@ -454,14 +454,15 @@ void InsertAction(
 	if (!AllAvailable(controller, ids)) {
 		return;
 	}
-	const auto action = Ui::Menu::CreateAction(menu,
+	auto widget = base::make_unique_q<Ui::Menu::Action>(
+		menu->menu(),
+		menu->menu()->st(),
 		tr::lng_nagram_snapshot(tr::now),
 		crl::guard(controller, [=] {
 			controller->show(Box(SnapshotBox, controller, ids));
-		}));
-	auto widget = base::make_unique_q<Ui::Menu::Action>(
-		menu->menu(), menu->menu()->st(), action,
-		&st::menuIconSaveImage, &st::menuIconSaveImage);
+		}),
+		&st::menuIconSaveImage,
+		&st::menuIconSaveImage);
 	Menu::Tag(menu->insertAction(Menu::EndPosition(menu), std::move(widget)),
 		Menu::ActionId::Screenshot);
 }

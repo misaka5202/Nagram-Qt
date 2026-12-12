@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "upstream": "https://github.com/telegramdesktop/tdesktop.git#dev",
-  "base": "4f0d56441f3ff57e8597b5c89b369a11f84007d3",
+  "base": "1044202c31df95c49a2773fddca6ddb8797b0048",
   "source_root": "Telegram/SourceFiles/",
   "own_include_prefixes": [
     "nagram/"

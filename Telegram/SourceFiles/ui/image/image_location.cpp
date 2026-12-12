@@ -7,14 +7,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "ui/image/image_location.h"
 
-#include "ui/image/image.h"
+#include "base/overload.h"
+#include "data/data_file_origin.h"
+#include "data/data_location.h"
+#include "main/main_session.h"
 #include "platform/platform_specific.h"
 #include "storage/cache/storage_cache_types.h"
 #include "storage/serialize_common.h"
-#include "data/data_file_origin.h"
-#include "data/data_location.h"
-#include "base/overload.h"
-#include "main/main_session.h"
+#include "ui/image/image.h"
 
 #include <QtCore/QBuffer>
 
@@ -613,7 +613,10 @@ bool operator==(const StorageFileLocation &a, const StorageFileLocation &b) {
 			&& (a._volumeId == b._volumeId)
 			&& (a._localId == b._localId)
 			&& (a._id == b._id)
-			&& (a._sizeLetter == b._sizeLetter);
+			&& (a._sizeLetter == b._sizeLetter)
+			&& (a._accessHash == b._accessHash)
+			&& (a._inMessagePeerId == b._inMessagePeerId)
+			&& (a._inMessageId == b._inMessageId);
 
 	case Type::StickerSetThumb:
 		return (a._dcId == b._dcId)
@@ -666,13 +669,19 @@ bool operator<(const StorageFileLocation &a, const StorageFileLocation &b) {
 			a._sizeLetter,
 			a._localId,
 			a._volumeId,
-			a._dcId)
+			a._dcId,
+			a._accessHash,
+			a._inMessagePeerId,
+			a._inMessageId)
 			< std::tie(
 				b._id,
 				b._sizeLetter,
 				b._localId,
 				b._volumeId,
-				b._dcId);
+				b._dcId,
+				b._accessHash,
+				b._inMessagePeerId,
+				b._inMessageId);
 
 	case Type::StickerSetThumb:
 		return std::tie(a._id, a._localId, a._volumeId, a._dcId)

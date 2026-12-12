@@ -19,17 +19,19 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/boxes/confirm_box.h"
 #include "ui/image/image_prepare.h"
 #include "ui/layers/generic_box.h"
-#include "ui/widgets/labels.h"
-#include "ui/painter.h"
 #include "ui/text/text.h"
+#include "ui/widgets/buttons.h"
+#include "ui/widgets/labels.h"
+#include "ui/wrap/vertical_layout.h"
 #include "ui/ui_utility.h"
 #include "ui/vertical_list.h"
-#include "ui/widgets/buttons.h"
-#include "ui/wrap/vertical_layout.h"
 #include "window/window_session_controller.h"
+
 #include "styles/style_boxes.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_layers.h"
+
+#include <QtGui/QPainter>
 
 namespace {
 
@@ -121,7 +123,7 @@ int DraftRow::resizeGetHeight(int newWidth) {
 }
 
 void DraftRow::paintEvent(QPaintEvent *e) {
-	auto p = Painter(this);
+	auto p = QPainter(this);
 	paintRipple(p, 0, 0);
 
 	const auto left = st::storyRowIconLeftNoRadio;
@@ -181,7 +183,10 @@ void StoryDraftsBox(
 				.text = tr::lng_story_delete_draft_sure(),
 				.confirmed = crl::guard(
 					box,
-					[=] { drafts->remove(id); }),
+					[=](Fn<void()> close) {
+						drafts->remove(id);
+						close();
+					}),
 				.confirmText = tr::lng_story_delete_draft(),
 				.confirmStyle = &st::attentionBoxButton,
 			}));

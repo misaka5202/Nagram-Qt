@@ -33,6 +33,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/ui_integration.h"
 #include "data/components/credits.h"
 #include "data/components/recent_shared_media_gifts.h"
+#include "data/stickers/data_custom_emoji.h"
 #include "data/data_boosts.h"
 #include "data/data_channel.h"
 #include "data/data_document.h"
@@ -43,15 +44,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_session.h"
 #include "data/data_subscriptions.h"
 #include "data/data_user.h"
-#include "data/stickers/data_custom_emoji.h"
 #include "history/history.h"
 #include "history/history_item.h"
 #include "history/history_item_components.h" // HistoryServicePaymentRefund.
 #include "info/bot/starref/info_bot_starref_common.h"
 #include "info/channel_statistics/boosts/giveaway/boost_badge.h" // InfiniteRadialAnimationWidget.
-#include "info/channel_statistics/earn/info_channel_earn_widget.h" // Info::ChannelEarn::Make.
 #include "info/channel_statistics/earn/earn_format.h"
 #include "info/channel_statistics/earn/earn_icons.h"
+// Info::ChannelEarn::Make.
+#include "info/channel_statistics/earn/info_channel_earn_widget.h"
 #include "info/peer_gifts/info_peer_gifts_common.h"
 #include "info/peer_gifts/info_peer_gifts_widget.h"
 #include "info/settings/info_settings_widget.h" // SectionCustomTopBarData.
@@ -66,45 +67,46 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "payments/payments_checkout_process.h"
 #include "payments/payments_form.h"
 #include "payments/payments_non_panel_process.h"
-#include "settings/settings_common_session.h"
 #include "settings/sections/settings_credits.h"
+#include "settings/settings_common_session.h"
 #include "statistics/widgets/chart_header_widget.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/controls/button_labels.h"
 #include "ui/controls/ton_common.h"
 #include "ui/controls/userpic_button.h"
-#include "ui/dynamic_image.h"
-#include "ui/dynamic_thumbnails.h"
 #include "ui/effects/credits_graphics.h"
-#include "ui/effects/loading_element.h"
 #include "ui/effects/premium_graphics.h"
 #include "ui/effects/premium_stars_colored.h"
 #include "ui/effects/premium_top_bar.h"
+#include "ui/effects/skeleton_rows.h"
 #include "ui/effects/toggle_arrow.h"
 #include "ui/image/image_prepare.h"
 #include "ui/layers/generic_box.h"
-#include "ui/painter.h"
-#include "ui/rect.h"
 #include "ui/text/custom_emoji_helper.h"
 #include "ui/text/format_values.h"
 #include "ui/text/text_utilities.h"
 #include "ui/toast/toast.h"
-#include "ui/vertical_list.h"
-#include "ui/widgets/buttons.h"
-#include "ui/widgets/discrete_sliders.h"
 #include "ui/widgets/fields/number_input.h"
 #include "ui/widgets/menu/menu_add_action_callback.h"
 #include "ui/widgets/menu/menu_add_action_callback_factory.h"
-#include "ui/widgets/popup_menu.h"
+#include "ui/widgets/buttons.h"
+#include "ui/widgets/discrete_sliders.h"
 #include "ui/widgets/labels.h"
+#include "ui/widgets/popup_menu.h"
 #include "ui/widgets/tooltip.h"
 #include "ui/wrap/fade_wrap.h"
 #include "ui/wrap/padding_wrap.h"
 #include "ui/wrap/slide_wrap.h"
 #include "ui/wrap/vertical_layout.h"
+#include "ui/dynamic_image.h"
+#include "ui/dynamic_thumbnails.h"
+#include "ui/painter.h"
+#include "ui/rect.h"
 #include "ui/ui_utility.h"
+#include "ui/vertical_list.h"
 #include "wallet/wallet_move_to_gifts.h"
 #include "window/window_session_controller.h"
+
 #include "styles/style_boxes.h"
 #include "styles/style_calls.h"
 #include "styles/style_channel_earn.h"
@@ -522,7 +524,7 @@ void AddViewMediaHandler(
 void PaintLottieIcon(
 		not_null<Ui::RpWidget*> icon,
 		const std::unique_ptr<Lottie::SinglePlayer> &lottie) {
-	auto p = Painter(icon);
+	auto p = QPainter(icon);
 	const auto factor = style::DevicePixelRatio();
 	const auto request = Lottie::FrameRequest{
 		.box = icon->size() * factor,
@@ -678,7 +680,7 @@ void FillCreditOptions(
 				rpl::never<QString>(),
 				st);
 			owned->setAttribute(Qt::WA_TransparentForMouseEvents);
-			auto loadingLeft = Ui::CreateLoadingTextWidget(
+			auto loadingLeft = Ui::Skeleton::CreateTextWidget(
 				owned,
 				st.style,
 				1,
@@ -1697,14 +1699,14 @@ void GenericCreditsEntryCover(
 		const auto widget = content->add(
 			object_ptr<Ui::RpWidget>(content),
 			style::al_top);
-		using Draw = Fn<void(Painter &, int, int, int, int)>;
+		using Draw = Fn<void(QPainter &, int, int, int, int)>;
 		const auto draw = widget->lifetime().make_state<Draw>(
 			Ui::GenerateCreditsPaintUserpicCallback(e));
 		widget->resize(Size(stUser.photoSize));
 		widget->setNaturalWidth(stUser.photoSize);
 		widget->paintRequest(
 		) | rpl::on_next([=] {
-			auto p = Painter(widget);
+			auto p = QPainter(widget);
 			(*draw)(p, 0, 0, stUser.photoSize, stUser.photoSize);
 		}, widget->lifetime());
 	}
@@ -2022,7 +2024,7 @@ void GenericCreditsEntryBody(
 			+ (minorText ? minorText->maxWidth() : 0);
 		amount->paintRequest(
 		) | rpl::on_next([=] {
-			auto p = Painter(amount);
+			auto p = QPainter(amount);
 			p.setPen(e.soldOutInfo
 				? st::menuIconAttentionColor
 				: s
@@ -2457,6 +2459,14 @@ void GenericCreditsEntryBody(
 		box->addRow(CreateCreditsTermsLabel(box), style::al_top);
 	} else {
 		addGiftLinkTON();
+	}
+	if (inResale) {
+		Ui::AddBuyWithGramsLink(
+			box,
+			show,
+			e.uniqueGift,
+			resaleRecipient,
+			crl::guard(box, [=] { box->closeBox(); }));
 	}
 	if (s) {
 		const auto user = peer ? peer->asUser() : nullptr;
@@ -3219,7 +3229,7 @@ void ShowRefundInfoBox(
 
 object_ptr<Ui::RpWidget> GenericEntryPhoto(
 		not_null<Ui::RpWidget*> parent,
-		Fn<Fn<void(Painter &, int, int, int, int)>(Fn<void()>)> callback,
+		Fn<Fn<void(QPainter &, int, int, int, int)>(Fn<void()>)> callback,
 		int photoSize) {
 	auto owned = object_ptr<Ui::RpWidget>(parent);
 	const auto widget = owned.data();
@@ -3230,7 +3240,7 @@ object_ptr<Ui::RpWidget> GenericEntryPhoto(
 		crl::guard(widget, [=] { widget->update(); }));
 	widget->paintRequest(
 	) | rpl::on_next([=] {
-		auto p = Painter(widget);
+		auto p = QPainter(widget);
 		draw(p, 0, 0, photoSize, photoSize);
 	}, widget->lifetime());
 

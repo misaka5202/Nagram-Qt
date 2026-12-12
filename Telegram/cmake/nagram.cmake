@@ -47,6 +47,7 @@ set(nagram_sources
     nagram/chats/contacts.cpp
     nagram/chats/folders.cpp
     nagram/chats/managed_folders.cpp
+    nagram/chats/userpic_recovery.cpp
     nagram/interface/roundness.cpp
     nagram/settings/interface.cpp
     nagram/settings/restart.cpp
@@ -126,6 +127,8 @@ set(nagram_sources
     nagram/settings/compose.cpp
 	nagram/settings/config.cpp
     nagram/settings/cloud_sync.cpp
+    nagram/core/cloud_storage.cpp
+    nagram/sync/cloud_storage.cpp
     nagram/sync/model.cpp
     nagram/sync/saved_messages.cpp
     nagram/sync/service.cpp

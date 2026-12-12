@@ -44,8 +44,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/widgets/popup_menu.h"
 #include "ui/wrap/slide_wrap.h"
 #include "ui/wrap/vertical_layout.h"
-#include "ui/vertical_list.h"
 #include "ui/ui_utility.h"
+#include "ui/vertical_list.h"
+
 #include "styles/style_credits.h"
 #include "styles/style_dialogs.h"
 #include "styles/style_info.h"
@@ -385,11 +386,14 @@ object_ptr<Ui::SlideWrap<>> InnerWidget::makeArchiveButton() {
 		return stories->albumIdsCount(_peer->id, kArchive);
 	}) | rpl::start_spawning(_top->lifetime());
 
+	const auto title = _peer->isSelf()
+		? tr::lng_stories_profile_archive_button
+		: tr::lng_stories_archive_button;
 	auto wrap = object_ptr<Ui::SlideWrap<Ui::SettingsButton>>(
 		_top,
 		object_ptr<Ui::SettingsButton>(
 			_top,
-			tr::lng_stories_archive_button(),
+			title(),
 			st::infoSharedMediaButton));
 	const auto archiveWrap = wrap.data();
 	archiveWrap->setDuration(
@@ -411,7 +415,7 @@ object_ptr<Ui::SlideWrap<>> InnerWidget::makeArchiveButton() {
 		archive,
 		std::move(label),
 		st::infoSharedMediaButton,
-		tr::lng_stories_archive_button());
+		title());
 	object_ptr<Profile::FloatingIcon>(
 		archive,
 		st::infoIconMediaStoriesArchive,
@@ -426,7 +430,9 @@ object_ptr<Ui::SlideWrap<>> InnerWidget::makeRecentButton() {
 		_top,
 		object_ptr<Ui::SettingsButton>(
 			_top,
-			tr::lng_stories_recent_button(),
+			_peer->isSelf()
+				? tr::lng_stories_profile_recent_button()
+				: tr::lng_stories_recent_button(),
 			st::infoSharedMediaButton));
 	const auto recentWrap = wrap.data();
 
