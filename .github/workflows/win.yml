@@ -223,7 +223,7 @@ jobs:
       - name: Telegram Desktop build.
         if: env.ONLY_CACHE == 'false'
         env:
-          CL: ${{ matrix.arch == 'arm64' && '/wd4864' || '' }}
+          CL: ${{ matrix.arch == 'arm64' && '/wd4864' || '/Zm1000' }}
         run: |
           cd %TBUILD%\%REPO_NAME%\Telegram
 
