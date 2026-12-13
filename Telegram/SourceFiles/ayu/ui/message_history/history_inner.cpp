@@ -930,7 +930,7 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
 		_userpicsCache.clear();
 	});
 
-	Painter p(this);
+	QPainter p(this);
 
 	auto clip = e->rect();
 	auto context = _controller->preparePaintContext({
@@ -941,7 +941,7 @@ void InnerWidget::paintEvent(QPaintEvent *e) {
 		.visibleAreaWidth = width(),
 	});
 	if (_items.empty() && _upLoaded && _downLoaded) {
-		paintEmpty(p, context.st);
+		listPaintEmpty(p, context);
 	} else {
 		_pathGradient->startFrame(
 			0,
@@ -1063,7 +1063,10 @@ auto InnerWidget::viewForItem(const HistoryItem *item) -> Element * {
 	return nullptr;
 }
 
-void InnerWidget::paintEmpty(Painter &p, not_null<const Ui::ChatStyle*> st) {
+void InnerWidget::listPaintEmpty(
+		QPainter &p,
+		const Ui::ChatPaintContext &context) {
+	const auto st = context.st;
 	auto rectWidth = st::historyAdminLogEmptyWidth;
 	auto innerWidth = rectWidth - st::historyAdminLogEmptyPadding.left() - st::historyAdminLogEmptyPadding.right();
 	auto rectHeight = st::historyAdminLogEmptyPadding.top() + _emptyText.countHeight(innerWidth)

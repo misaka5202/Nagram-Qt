@@ -12,6 +12,7 @@
 #include "history/view/history_view_element.h"
 #include "menu/menu_antispam_validator.h"
 #include "mtproto/sender.h"
+#include "ui/chat/chat_style.h"
 #include "ui/rp_widget.h"
 #include "ui/effects/animations.h"
 #include "ui/widgets/tooltip.h"
@@ -228,7 +229,9 @@ private:
 	void updateSize();
 	void updateMinMaxIds();
 	void updateEmptyText();
-	void paintEmpty(Painter &p, not_null<const Ui::ChatStyle*> st);
+	void listPaintEmpty(
+		QPainter &p,
+		const Ui::ChatPaintContext &context) override;
 	void addMessages(Direction direction, const std::vector<AyuMessageBase> &messages);
 	Element *viewForItem(const HistoryItem *item);
 
