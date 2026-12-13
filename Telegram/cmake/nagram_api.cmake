@@ -5,6 +5,8 @@
 # values are used only while neither source is set.
 
 set(nagram_api_local ${CMAKE_CURRENT_SOURCE_DIR}/build/api_credentials.local.cmake)
+set(NAGRAM_API_ID "")
+set(NAGRAM_API_HASH "")
 if (EXISTS ${nagram_api_local})
     include(${nagram_api_local})
 endif()
@@ -17,7 +19,7 @@ endif()
 
 if (NOT TDESKTOP_API_TEST
     AND (NOT TDESKTOP_API_ID OR TDESKTOP_API_ID STREQUAL "0" OR NAGRAM_API_FROM_LOCAL)
-    AND DEFINED NAGRAM_API_ID)
+    AND NAGRAM_API_ID)
     if (NOT NAGRAM_API_ID MATCHES "^[1-9][0-9]*$")
         message(FATAL_ERROR "NAGRAM_API_ID must be a positive integer.")
     endif()
