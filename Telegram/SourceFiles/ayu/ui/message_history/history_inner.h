@@ -229,9 +229,7 @@ private:
 	void updateSize();
 	void updateMinMaxIds();
 	void updateEmptyText();
-	void listPaintEmpty(
-		QPainter &p,
-		const Ui::ChatPaintContext &context) override;
+	void paintEmpty(QPainter &p, not_null<const Ui::ChatStyle*> st);
 	void addMessages(Direction direction, const std::vector<AyuMessageBase> &messages);
 	Element *viewForItem(const HistoryItem *item);
 
